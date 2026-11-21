@@ -7,7 +7,7 @@ antes de implementar cada función.
 
 import pytest
 
-from tareas import agregar, completar
+from tareas import agregar, completar, eliminar
 
 
 def test_agregar_devuelve_la_tarea_y_la_pone_al_final():
@@ -98,3 +98,50 @@ def test_completar_una_tarea_ya_hecha_no_da_error():
     assert tarea == {"id": 1, "titulo": "Estudiar", "hecha": True}
     assert len(tareas) == 1
     assert tareas[0]["hecha"] is True
+
+
+def test_eliminar_quita_la_tarea_y_la_devuelve():
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 2, "titulo": "Leer", "hecha": True},
+    ]
+    tarea = eliminar(tareas, 2)
+    assert tarea == {"id": 2, "titulo": "Leer", "hecha": True}
+    assert tareas == [{"id": 1, "titulo": "Estudiar", "hecha": False}]
+
+
+def test_eliminar_no_renumera_las_demas():
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 2, "titulo": "Leer", "hecha": False},
+        {"id": 3, "titulo": "Practicar", "hecha": False},
+    ]
+    eliminar(tareas, 2)
+    assert [tarea["id"] for tarea in tareas] == [1, 3]
+
+
+def test_eliminar_id_inexistente_da_error():
+    tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False}]
+    with pytest.raises(ValueError, match="^No existe la tarea 7$"):
+        eliminar(tareas, 7)
+    assert tareas == [{"id": 1, "titulo": "Estudiar", "hecha": False}]
+
+
+def test_eliminar_en_lista_vacia_da_error():
+    tareas = []
+    with pytest.raises(ValueError, match="^No existe la tarea 7$"):
+        eliminar(tareas, 7)
+    assert tareas == []
+
+
+def test_eliminar_la_primera_y_la_ultima():
+    tareas = [
+        {"id": 1, "titulo": "Estudiar", "hecha": False},
+        {"id": 2, "titulo": "Leer", "hecha": False},
+        {"id": 3, "titulo": "Practicar", "hecha": False},
+    ]
+    primera = eliminar(tareas, 1)
+    ultima = eliminar(tareas, 3)
+    assert primera["id"] == 1
+    assert ultima["id"] == 3
+    assert [tarea["id"] for tarea in tareas] == [2]
