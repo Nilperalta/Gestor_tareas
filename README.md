@@ -1,5 +1,7 @@
 # Laboratorio S3: gestor de tareas con un agente
 
+**Enlaces rápidos:** [Resumen de la entrega](#resumen-de-la-entrega) · [Bitácora de IA](ai-log.md)
+
 Vas a completar un gestor de tareas con OpenCode siguiendo el flujo de un equipo profesional: memoria del proyecto, plan, test primero, implementación, verificación y commit.
 Trabajo individual. Lo que se evalúa no es cuánto código escribe el agente, sino cómo lo diriges y cómo compruebas lo que hace.
 
@@ -176,3 +178,73 @@ Tu repositorio con:
 | `No module named pytest` | `python -m pip install pytest` |
 | El navegador no se abre | Abre http://127.0.0.1:8000 a mano |
 | `/undo` no restauró los archivos | Revisa que ejecutaste `git init` y el primer commit |
+
+---
+
+## Resumen de la entrega
+
+> El enunciado original de arriba se conserva sin cambios. El detalle de los
+> prompts y decisiones está en `ai-log.md`.
+
+### Descripción del proyecto
+
+Gestor de tareas en Python con una vista web local. Cada tarea es un
+diccionario `{"id", "titulo", "hecha"}`. Las funciones de `tareas.py` reciben
+la lista, la modifican en el lugar y devuelven la tarea afectada. La vista web
+(`servidor.py`) y la persistencia en `tareas.json` (`almacen.py`) ya venían
+provistas por el laboratorio.
+
+### Funcionalidades implementadas
+
+- `agregar`: crea una tarea al final con el id más alto + 1 y `hecha = False`.
+- `completar`: marca una tarea como hecha; repetirlo no es error.
+- `eliminar`: quita la tarea sin renumerar las demás.
+- `editar`: cambia el título conservando el estado `hecha`.
+- `validar_titulo()`: validación común de títulos; recorta espacios y aplica
+  el límite de 80 caracteres con los mensajes exactos del contrato.
+- Error de id inexistente con el mensaje `No existe la tarea <id>`.
+
+### Requisitos y ejecución
+
+- Python 3.10 o superior.
+- pytest, solo para los tests: `python -m pip install pytest`.
+- Tests: `python -m pytest`.
+- Vista web: `python servidor.py` → http://127.0.0.1:8000
+  (o `python servidor.py 8001` si el puerto está ocupado).
+- Solo biblioteca estándar; sin dependencias de producción.
+
+### Resultado de las pruebas
+
+`python -m pytest` → **24 tests en verde**: 8 de `agregar`, 4 de `completar`,
+5 de `eliminar` y 7 de `editar`. Hay al menos un test por cada regla de los
+docstrings.
+
+### Metodología TDD aplicada
+
+El trabajo se hizo en ciclos RED → GREEN → REFACTOR, una función a la vez:
+primero los tests que fallaban con `NotImplementedError`, después la
+implementación, la suite completa en verde y un commit por función. En
+`editar` se extrajo la validación de títulos a `validar_titulo()` y se
+comprobó que los 24 tests siguieran pasando.
+
+### Uso de OpenCode y participación
+
+Usé OpenCode como agente de programación. También usé ChatGPT como apoyo
+para revisar el laboratorio, preparar los prompts, analizar las propuestas de
+OpenCode y revisar la documentación final. Mi participación fue definir el
+alcance y las restricciones, pedir y criticar el plan, aprobar el orden de
+trabajo, revisar los cambios con `git diff`, ejecutar y verificar los tests,
+comprobar la aplicación en el navegador, practicar `/undo` y decidir qué
+cambios aceptar o rechazar. El agente propuso el plan y escribió los tests y
+las implementaciones bajo esas indicaciones. Los prompts y las decisiones
+están registrados en `ai-log.md`.
+
+### Posibles mejoras futuras
+
+- Editar una tarea completada y conservar su estado es el comportamiento
+  establecido actualmente por el docstring de `editar()` ("No cambia si la
+  tarea está hecha o no"). Permitir otra conducta requeriría redefinir esa
+  regla de negocio.
+- Definir el contrato cuando el id no existe y el título es inválido. Hoy se
+  valida primero el id; si se decide otro orden, conviene agregar el test
+  correspondiente.
